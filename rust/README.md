@@ -114,3 +114,41 @@ println!("{} {}", arr[0], arr.len());
 ```
 
 - use `as` for type conversion `avg as f64`
+
+### Control flow
+- Everything is an expression. An expression gives a value.
+- A statement ends with `;` and gives no value.
+- A block {...} gives the value of its last line, if that line has no `;`.
+```rust
+let y = {
+    let x = 3;
+    x + 1 // this block gives 4 because there is no ;
+}
+```
+- `if` is an expression
+- `loop`  runs until `break`
+```rust
+let mut count = 0;
+let found = loop {
+    count += 1;
+    if count == 10;
+    break count * 2;
+}; uint
+```
+- `while`
+```rust
+while n > 0 {
+    println!("{n}")
+    n -=1
+}
+```
+- A label is a name for a loop.
+```rust
+'outer: for i in 1..4 {
+    for j in 1..4 }
+    if i*j == 4 {
+        break 'outer; // stops both loops
+    }
+    println!("{i} {j}");
+}
+```

@@ -1,0 +1,130 @@
+import os
+import re
+
+from dotenv import load_dotenv, find_dotenv
+from mistralai.client import Mistral
+
+from tools import calculate, average_dog_weight, known_actions
+
+_ = load_dotenv(find_dotenv()) # read local .env file
+
+api_key = os.environ["MISTRAL_API_KEY"]
+model = "mistral-large-4"
+
+client = Mistral(api_key=api_key)
+
+# chat_response = client.chat.complete(
+#     model = model,
+#     messages = [
+#         {
+#             "role": "user",
+#             "content": "Hello World",
+#         },
+#     ]
+# )
+# print(chat_response.choices[0].message.content)
+#
+
+prompt = """
+You run in a loop of Thought, Action, PAUSE, Observation.
+At the end of the loop you output an Answer
+Use Thought to describe your thoughts about the question you have been asked.
+Use Action to run one of the actions available to you - then return PAUSE.
+Observation will be the result of running those actions.
+
+Your available actions are:
+
+calculate:
+e.g. calculate: 4 * 7 / 3
+Runs a calculation and returns the number - uses Python so be sure to use floating point syntax if necessary
+
+average_dog_weight:
+e.g. average_dog_weight: Collie
+returns average weight of a dog when given the breed
+
+Example session:
+
+Question: How much does a Bulldog weigh?
+Thought: I should look the dogs weight using average_dog_weight
+Action: average_dog_weight: Bulldog
+PAUSE
+
+You will be called again with this:
+
+Observation: A Bulldog weights 51 lbs
+
+You then output:
+
+Answer: A bulldog weights 51 lbs
+""".strip()
+
+action_re = re.compile(r'^Action: (\w+): (.*)$')
+
+def query(question, max_turns=5):
+    i = 0
+    bot = Agent(prompt)
+    next_prompt = question
+    while i < max_turns:
+        i += 1
+        result = bot(next_prompt) or ""
+
+        print(result)
+        actions = [
+            action_re.match(a)
+            for a in result.split('\n')
+            if action_re.match(a)
+        ]
+        if actions:
+            action, action_input = actions[0].groups()
+            if action not in known_actions:
+                raise Exception("Unknown actions: {}: {}".format(action, action_input))
+            print(" -- running {} {}".format(action, action_input))
+            observation = known_actions[action](action_input)
+            print("Observation:", observation)
+            next_prompt = "Observation: {}.format(observation)"
+        else:
+            return
+
+
+def get_text(chunks, kind="text"):
+    if isinstance(chunks, str):
+        return chunks if kind == "text" else ""
+    out = []
+    for c in chunks:
+        if c.type == kind == "text":
+            out.append(c.text)
+        elif c.type == kind == "thinking":
+            out.append(get_text(c.thinking))
+    return "".join(out)
+
+
+class Agent:
+    def __init__(self, system=""):
+        self.system = system
+        self.messages = []
+
+        if self.system:
+            self.messages.append({"role": "system", "content": system})
+
+    def __call__(self, message):
+        self.messages.append({"role": "user", "content": message})
+        result = self.execute()
+        print("#######")
+        print(result)
+        self.messages.append({"role": "assistant", "content": result})
+        return result
+
+    def execute(self):
+        completion = client.chat.complete(
+            model = model,
+            messages = self.messages
+        )
+        return get_text(completion.choices[0].message.content)
+
+
+# abot = Agent(prompt)
+# result = abot("How much does a toy poodle weight?")
+# print(abot.messages)
+
+question = """I have 2 dogs, a border collie and a scottish terrier. What is their combined weight"""
+query(question)

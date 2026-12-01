@@ -71,3 +71,31 @@ Process of BM25
 - Find the text chunk that uses the higher weighted terms more often
 
 ![BM25](./BM25.png)
+
+### Multi Index Rag pipeline
+- Vector Index and BM25Index
+- Combine outputs based upon the reciprocal rank of each text chunk
+
+### Reranking Results
+- After merging results, use Claude to ensure the most relevant results are first.
+
+### Contextual Retrieval
+After chunking a source document, ask Claude to add context to each chunk to 'situate' the chunk
+```python
+prompt = """
+write a short and succinct snippet of text to situate this chunk within the overall
+source document for the purposes of improving search retrieval of the chunk.
+
+Original source document
+<document>
+{source_text}
+</document>
+
+Here is the chunk we want to situate within the whole document
+<chunk>
+{text_chunk}
+</chunk>
+
+Answer only with the succinct context and nothing else.
+"""
+```

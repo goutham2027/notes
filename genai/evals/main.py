@@ -3,15 +3,39 @@ import os
 
 import duckdb
 import pandas as pd
+import phoenix as px
 from dotenv import load_dotenv
 from mistralai.client import Mistral
+from openinference.instrumentation import TracerProvider
+from openinference.instrumentation.mistralai import MistralAIInstrumentor
+from openinference.semconv.trace import SpanAttributes
+from opentelemetry.trace import Status, StatusCode
+from phoenix.otel import register
 from pydantic import BaseModel, Field
 
-load_dotenv()
+load_dotenv(override=True)
 
 
 client = Mistral(api_key=os.environ["MISTRAL_API_KEY"])
 MODEL = "mistral-large-latest"
+
+
+def get_phoenix_endpoint():
+    # phoenix_endpoint = os.getenv("PHOENIX_COLLECTOR_ENDPOINT")
+    # return phoenix_endpoint
+    return "http://localhost:6006/"
+
+    # session = px.launch_app()
+
+
+PROJECT_NAME = "tracing-agent"
+tracer_provider = register(
+    project_name=PROJECT_NAME, endpoint=get_phoenix_endpoint() + "v1/traces"
+)
+
+MistralAIInstrumentor().instrument(tracer_provider=tracer_provider)
+
+tracer = tracer_provider.get_tracer(__name__)
 
 
 TRANSACTION_DATA_FILE_PATH = "Store_Sales_Price_Elasticity_Promotions_Data.parquet"
@@ -214,10 +238,11 @@ tool_implementations = {
 
 SYSTEM_PROMPT = """
 You are a helpful assistant that can answer questions about the Store Sales Price Elasticity Promptions dataset.
-Use available tools to answer the user.
+Use available tools to answer the user's question.
 """
 
 
+@tracer.chain
 def handle_tool_calls(tool_calls, messages):
     for tool_call in tool_calls:
         function = tool_implementations[tool_call.function.name]
@@ -244,20 +269,43 @@ def run_agent(messages):
 
     while True:
         print("Making router call to Mistral")
-        response = client.chat.complete(
-            model=MODEL, messages=messages, tools=tools, tool_choice="auto"
-        )
-        messages.append(response.choices[0].message)
-        # print(messages)
-        tool_calls = response.choices[0].message.tool_calls
-        print("Received response with tool calls:", bool(tool_calls))
+        with tracer.start_as_current_span(
+            "router_call", openinference_span_kind="chain"
+        ) as span:
+            span.set_input(value=messages)
 
-        if tool_calls:
-            print("Processing tool calls")
-            messages = handle_tool_calls(tool_calls, messages)
-        else:
-            print("No tool calls, returning final response")
-            return response.choices[0].message.content
+            response = client.chat.complete(
+                model=MODEL, messages=messages, tools=tools, tool_choice="auto"
+            )
+            messages.append(response.choices[0].message)
+            # print(messages)
+            tool_calls = response.choices[0].message.tool_calls
+            print("Received response with tool calls:", bool(tool_calls))
+            span.set_status(StatusCode.OK)
+
+            if tool_calls:
+                print("Processing tool calls")
+                messages = handle_tool_calls(tool_calls, messages)
+                span.set_output(value=tool_calls)
+            else:
+                print("No tool calls, returning final response")
+                op = response.choices[0].message.content
+                span.set_output(value=op)
+                return op
+
+
+def start_main_span(messages):
+    print("Starting main span with messages:", messages)
+
+    with tracer.start_as_current_span(
+        "AgentRun", openinference_span_kind="agent"
+    ) as span:
+        span.set_input(value=messages)
+        ret = run_agent(messages)
+        print("Main span completed with return value:", ret)
+        span.set_output(value=ret)
+        span.set_status(StatusCode.OK)
+        return ret
 
 
 if __name__ == "__main__":
@@ -277,7 +325,20 @@ if __name__ == "__main__":
     # )
     # print(code)
 
-    result = run_agent(
-        "Show me the code for graph of sales by store in Nov 2021, and tell me what trends you see."
+    # result = run_agent(
+    #     "Show me the code for graph of sales by store in Nov 2021, and tell me what trends you see."
+    # )
+    result = start_main_span(
+        # [{"role": "user", "content": "Which stores did the best in 2021?"}]
+        [
+            {
+                "role": "user",
+                "content": "Show me the code for graph of sales by store in Nov 2021, and tell me what trends you see.",
+            }
+        ]
     )
+
+    import ipdb
+
+    ipdb.set_trace()
     print(result)

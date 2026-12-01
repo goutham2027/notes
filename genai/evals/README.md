@@ -67,3 +67,21 @@ Sample agent: A data analysis assistant
     - data lookup skill to query from the db -> prepare db -> generate sql -> execute sql -> return response to router
     - data analysis skill to draw conclusions from the data -> generate analysis -> return response to router
     - data visualization skill to generate graphs and visualizations about data -> generate chart config -> generate python code based on config -> return response to router
+
+
+### Observing AI Agents
+Observability - visibility into every layer of an llm based sw system - application, prompt, response, token usage
+
+Traces
+- Traces consists of multiple spans
+- Records the paths taken by requests
+
+Spans
+- data captured on individual steps in an LLM app or pipeline
+
+OTEL - Open Telemetry
+- one of the most widely used standards for application observability
+- Instrumentation
+  - Marking which functions or code blocks spans should be collected, and with which attributes
+- Collectors
+- Processors

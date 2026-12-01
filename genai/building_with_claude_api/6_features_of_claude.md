@@ -76,3 +76,94 @@ add_user_message(messages, [
     }
 ])
 ```
+
+### Citations
+Citations allow Claude to refer to some outside source of information directly and say that it got its answer by looking at some other document or some other source of text.
+```
+add_user_message(messages, [
+    {
+        "type": "document",
+        "source": {
+            "type": "base64",
+            "media_type": "application/pdf",
+            "data": image_bytes
+        },
+        "title": "earth.pdf",
+        "citations": {"enabled": True}
+    },
+    {
+        "type": "text",
+        "text": prompt
+    }
+])
+```
+
+### Prompt Cachihng
+- Speed up the prompt response and decrease the cost of text generation
+- When a request is sent to claude, the following steps occurred on the input text
+  - Tokenize the input
+  - Create embeddings for each token
+  - Add context based on surrounding text
+  - Generate output text
+- Initial request will write to cache
+- In folowup requests, the response from cache is used
+- Cache lives for an hour
+- Only useful if you're repeatedly sending the same content ( but this happens frequently )
+
+Rules of prompt Cachihng
+- cache breakpoints: work done on messagea is not cached automatically. We have to manually add a cache breakpoint to a block. Work done everything before the breakpoint will be cached
+- Cache will only be used to follow up requests if the content up to and including the breakpoint is identical.
+```python
+user_message = {
+    "role": "user",
+    "text": "<prompt>",
+    "cache_control": {
+        "type": "ephemeral" # cache breakpoint
+    },
+}
+```
+
+Breakpoint location
+- Not restricted to text blocks
+- Can be added to system prompts, and tool definitions
+For tool schemas
+```python
+tools = [
+    add_duation_to_datetime_schema,
+    get_current_datatetime_schema,
+    {
+        "name": "set_reminder",
+        "description": "Seta s reminder",
+        "input_schema": {},
+        "cache_contrtol": {"type": "ephemeral"}
+    }
+```
+
+For system prompts
+```python
+{
+    "type": "text",
+    "text": "prompt",
+    "cache_control": {"type": "ephemeral"}
+}
+```
+
+- Content must be atleast 1024 tokens long to be cached (sum of all messages/blocks you are trying to cache)
+- cache_creation_input_tokens, cache_read_input_tokens
+- prompt caching order:
+  - tools
+  - system prompt
+  - list of messages
+
+### Code execution and Files API
+- A file can be uploaded to Claude ahead of time and can be referenced in chat instead of encoding them directly in messages. Claude returns metadata. 
+```python
+{
+    "type": "image",
+    "source": {"type": "file", "file_id": "file_..."}
+}
+```
+- For Code execution, a server based tool. We don't need to provide implementation but only the tool schema
+- Claude can run the code inside an isolated Docker container. These Docker containers do not have any network access
+- 
+-

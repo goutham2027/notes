@@ -4,7 +4,6 @@ from pydantic import BaseModel, ValidationError, EmailStr, Field
 from typing import Optional
 from datetime import date
 
-
 class UserInput(BaseModel):
     name: str
     email: EmailStr

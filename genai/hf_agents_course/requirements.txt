@@ -2,6 +2,12 @@ anthropic==0.52.2
 duckduckgo_search==8.0.2
 huggingface-hub==0.31.1
 ipython==8.18.1
+llama-index==0.12.42
+llama-index-llms-anthropic==0.7.2
+llama-index-embeddings-huggingface==0.5.4
+llama-index-tools-google==0.3.1
+llama-index-vector-stores-chroma==0.4.2
+llama-index-llms-litellm==0.5.1
 litellm==1.72.2
 opentelemetry-exporter-otlp==1.34.0
 opentelemetry-instrumentation==0.55b0

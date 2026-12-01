@@ -7,3 +7,6 @@ code-samples-linux-academy
 .vscode
 
 cockroach-data
+python_files_chroma_db/
+*.egg-info/
+.backups/

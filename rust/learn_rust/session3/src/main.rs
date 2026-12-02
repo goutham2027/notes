@@ -50,4 +50,72 @@ fn main() {
     //     };
     //     println!("{s}: {grade}")
     // }
+
+    // ex-2: collatz rule: if n is even, divide by 2
+    // if n is odd make it 3 * n + 1
+    // Repeat until n is 1
+    //     let n = 6;
+    //     println!("Collatz steps for n={n} is {}", collatz_steps(n));
+    //
+    //     let n = 27;
+    //     println!("Collatz steps for n={n} is {}", collatz_steps(n));
+    //
+    //     let n = 0;
+    //     println!("Collatz steps for n={n} is {}", collatz_steps(n));
+
+    // ex-3 Fibonacci series
+    // The Fibonacci numbers are 0, 1, 1, 2, 3, 5, 8, and so on.
+    // Each number is the sum of the two numbers before it.
+    let n = 0;
+    println!("fib({n}) = {}", fib(n));
+
+    let n = 1;
+    println!("fib({n}) = {}", fib(n));
+
+    let n = 50;
+    println!("fib({n}) = {}", fib(n));
+
+    // let n = 100;
+    // cargo run --release will give the answer modulo 2^64
+    // instead of an error
+    // println!("fib({n}) = {}", fib(n));
+
+    for i in 0..=9 {
+        print!("{} ", fib(i));
+    }
+}
+
+fn fib(n: u64) -> u64 {
+    if n == 0 {
+        return 0;
+    }
+
+    if n == 1 {
+        return 1;
+    }
+
+    let mut a: u64 = 0;
+    let mut b: u64 = 1;
+    let mut temp: u64 = a + b;
+
+    for _ in 1..n {
+        temp = a + b;
+        a = b;
+        b = temp;
+    }
+
+    temp
+}
+
+fn collatz_steps(mut n: u64) -> u32 {
+    let mut steps = 0;
+    while n != 1 && n != 0 {
+        if n % 2 == 0 {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps += 1;
+    }
+    steps
 }

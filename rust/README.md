@@ -152,3 +152,37 @@ while n > 0 {
     println!("{i} {j}");
 }
 ```
+
+### Slices
+String and &str
+- A `String` owns its text on the heap. It can grow.
+- A `&str` is a borrowed view of text: a pointer and a length.
+- Fixed text in quotes, such as "hello", is a `&str`.
+- String slice uses a range in [] to borrow a part of a string
+```rust
+let s = String::from("hello world");
+let hello = &s[0..5] // hello
+let world = &s[6..] // world
+let all = &s[..] // hello world
+```
+- A slice has no owner. It borrows from `s`, so the borrow rules apply
+
+- Array slice is an array or a `Vec` gives a slice in the same way. The type is `&[T]`
+```rust
+let arr = [1, 2, 3, 4, 5];
+let part: &[i32] = &arr[1..4]; // [2, 3, 4]
+```
+- A slice keeps the owner safe. The compiler stops you from changing the owner while a slice exists.
+```rust
+let mut s = String::from("hello world");
+let w = first_word(&s); // w borrows from s
+s.clear(); // error: mutable borrow while w is in use
+println!("{w}");
+```
+
+- A string is `UTF-8`. Some letters use more than 1 byte.
+```rust
+let t = String::from("héllo");
+t.len(); // 6 bytes
+t.chars().count() // 5 letters
+```

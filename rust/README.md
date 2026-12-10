@@ -186,3 +186,11 @@ let t = String::from("héllo");
 t.len(); // 6 bytes
 t.chars().count() // 5 letters
 ```
+
+- `vec!` is a macro that makes a `Vec`. A `Vec` is a list that can grow. The `!` show that it is a macro.
+- `vec![a, b, c]` lists the values. `vec![x; n]` repeates `x` for `n` times.
+- A `Vec` lives on the heap and can grow. An array has a fixed length
+- what is a macro?
+  - A macro is a code that writes more code.
+  - The compiler expands the macro into normal Rust code before it compiles the program.
+  - The `!` after the name shows a macro.

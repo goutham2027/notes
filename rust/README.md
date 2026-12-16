@@ -194,3 +194,81 @@ t.chars().count() // 5 letters
   - A macro is a code that writes more code.
   - The compiler expands the macro into normal Rust code before it compiles the program.
   - The `!` after the name shows a macro.
+
+### Enums
+An enum is a type with a fixed list of variants
+```rust
+enum Direction {
+  North,
+  East,
+  South,
+  West,
+}
+
+let d = Direction::North
+
+// enums can hold data
+#[dervive(Debug)]
+enum Shape {
+    Circle(f64),
+    Rectangle {width: f64, height: f64},
+    Triangle(f64, f64),
+}
+
+let c = Shape::Circle(1.0);
+```
+
+### Match
+`match` compares a value with patterns, called arms. Rust runs the first arm that fits.
+- Each arm gives a value, and all arms must have the same type
+- An arm is one branch of a `match`. It has a pattern, then `=>` then code to run. Left of `=>` is pattern
+and right of `=>` is code that runs if pattern fits.
+- Match must cover every case.
+```rust
+fn area(shape &Shape) -> f64 {
+    match shape {
+        Shape::Circle(r) => std::f64::consts::PI * r * r,
+        Shape::Rectangle(w, h) => width * height,
+        Shape::Triangle(b, h) => 0.5 * base * height,
+    }
+}
+```
+
+- Use `_` for 'ALL OTHER CASES' and use `_` inside a pattern to ignore a value.
+```rust
+match shape {
+    Shape::Circle(_) => "round",
+    _ => "has corners",
+}
+```
+
+- short match
+```rust
+if let Shape::Circle(r) = shape {
+    println!("radius {r}");
+}
+```
+
+### Option
+Rust has no `null`. A value that may be missing has the type `Option<T>`. It is an enum from the std lib.
+```rust
+enum Option<T> {
+    Some(T), // a value
+    None, //no value
+}
+
+let a: Option<i32> = Some(5);
+let b: Option<i32> = None;
+```
+- We cannot use an `Option<i32>` as an `i32`. `a + 1` is a compile error.
+```rust
+match a {
+    Some(x) => println!("got {x}"),
+    None => println!("nothing"),
+}
+a.unwrap_or(0); // value or 0 if None
+```
+- `unwrap` gives the value but it stops the program on `None`.
+
+
+- Short rule: return `&'static str` for fixed text and return `String` for text that we build at run time

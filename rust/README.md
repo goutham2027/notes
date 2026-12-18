@@ -272,3 +272,14 @@ a.unwrap_or(0); // value or 0 if None
 
 
 - Short rule: return `&'static str` for fixed text and return `String` for text that we build at run time
+
+
+- `Option` is a generic type. `Option<i32>` is an option that may hold an `i32`.
+- It is an enum.
+- `Some(v)` means - if the option has a value, call it v
+```rust
+enum Option<T> {
+    Some(T), // holds a value of type T
+    None, // holds nothing
+}
+```

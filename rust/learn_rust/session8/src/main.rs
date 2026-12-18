@@ -79,4 +79,58 @@ fn main() {
 
     println!("North -> turn right -> {:?}", turn_right(Direction::North));
     println!("West -> turn right -> {:?}", turn_right(Direction::West));
+
+    // ex-3
+    // 1.  Write first_even(values: &[i32]) -> Option<i32>. It returns Some(value) for the first even number, or None.
+    // 2.  Print first_even(&[1, 3, 4, 6]) and first_even(&[1, 3]) with {:?}. The outputs must be Some(4) and None.
+    // 3.  Write divide(a: f64, b: f64) -> Option<f64>. It returns None if b is 0.0.
+    // 4.  Use match to print the result of divide(10.0, 4.0) (2.5), and cannot divide by zero for divide(1.0, 0.0).
+    // 5.  Make let o: Option<i32> = Some(5); and try let t = o + 1;. Read the error.
+    // 6.  Try None::<i32>.unwrap() in main. Run it. Read the message.
+    // Hint: for step 1, write return Some(v); inside the loop, and None as the last line.
+    println!("{:?}", first_even(&[1, 3, 4, 6]));
+    println!("{:?}", first_even(&[1, 3]));
+
+    let result = divide(10.0, 4.0);
+    match result {
+        Some(a) => println!("({a})"),
+        None => println!("Cannot divide by zero"),
+    };
+
+    let result = divide(1.0, 0.0);
+    match result {
+        Some(a) => println!("({a})"),
+        None => println!("Cannot divide by zero"),
+    };
+
+    // let o: Option<i32> = Some(5);
+    // let t = o + 1; // this will result an error: cannot add integer to Option<i32>
+
+    // None::<i32> is a None of type Option<i32>.
+    // The <i32> tells Rusgt the type, because None alone
+    // has no value to show it.
+    // .unwrap() takes the value out of an Option, but there is no value -
+    // so the program stops (panic) at runtime.
+    // compiler cannot see this.
+    // in real code, use:
+    // match, if let, or unwrap_or()
+    None::<i32>.unwrap(); // causes runtime panic
+}
+
+fn divide(a: f64, b: f64) -> Option<f64> {
+    if b == 0.0 {
+        return None;
+    }
+    Some(a / b)
+}
+
+fn first_even(values: &[i32]) -> Option<i32> {
+    // Some(T) is a pattern. It is used in a match arm, and it takes the value
+    // out of an Option.
+    for &v in values {
+        if v % 2 == 0 {
+            return Some(v);
+        }
+    }
+    None
 }

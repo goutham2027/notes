@@ -51,3 +51,9 @@ fn parse_and_double(s: &str) -> Result<i32, ParseIntError> {
 - stops the program at once.
 - Use Result for expected failures
 - `?` does the work of `if err != nil { return err }` in go.
+
+- Use `Result` when failure is expected and the caller can react
+- Use `panic!` or `unwrap` or `expect` when the failure is a bug or the program cannot go on
+
+what unwrap does?
+unwrap takes the value out of an Option or a Result. If there is no value, the program panics

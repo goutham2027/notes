@@ -31,10 +31,76 @@ fn main() {
     // 3.  Write sum_two(a: &str, b: &str) -> Result<i32, ParseIntError> that parses both texts with ? and returns the sum. Test it with ("3", "4") and ("3", "y").
     // 4.  Put let n = "5".parse::<i32>()?; in a main that has no return type. Read the error.
     // 5.  Change main to fn main() -> Result<(), ParseIntError>, and add Ok(()) as the last line. Run it with "5" and then with "x". What does Rust print for the "x" case?
-    println!("{:?}", parse_and_double("21"));
-    println!("{:?}", parse_and_double("x"));
+    //     println!("{:?}", parse_and_double("21"));
+    //     println!("{:?}", parse_and_double("x"));
+    //
+    //     println!("{:?}", sum_two("3", "4"));
+    //     println!("{:?}", sum_two("3", "y"));
+    //
+    // println!("{:?}", "5".parse::<i32>()?); // ? can be only used in a function that returns Result
+    // println!("{:?}", "x".parse::<i32>()?);
+    // Ok(())
 
-    // start from 3
+    // Exercise 3: Your own error, and panic or Result (5 min)
+    // 1.  Make an enum AgeError with #[derive(Debug)] and two variants: NotANumber and TooBig(u32).
+    // 2.  Write parse_age(s: &str) -> Result<u32, AgeError>.
+    // If the text is not a number, return Err(AgeError::NotANumber).
+    // If the number is over 150, return Err(AgeError::TooBig(n)). Otherwise return Ok(n).
+    // 3.  Print the results for "30", "abc", and "200".
+    // 4.  Write safe_divide(a: i32, b: i32) -> Result<i32, String>. It returns an Err with the text division by zero if b is 0.
+    // 5.  Write two sentences. When do you use panic!, and when do you use Result? Give one example for each from this session.
+
+    // println!("{:?}", parse_age("30"));
+    // println!("{:?}", parse_age("abc"));
+    // println!("{:?}", parse_age("200"));
+
+    println!("{:?}", safe_divide(13, 4));
+    println!("{:?}", safe_divide(13, 0));
+    println!("{:?}", safe_divide(13, 123));
+}
+
+#[derive(Debug)]
+enum AgeError {
+    NotANumber,
+    TooBig(u32),
+}
+
+// the E in Result<T, E> can be of any type
+// a library error, a String, or an enum
+fn safe_divide(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 {
+        return Err(String::from("division by zero"));
+    } else {
+        Ok(a / b)
+    }
+}
+
+fn parse_age(s: &str) -> Result<u32, AgeError> {
+    // let n = s.trim().parse::<u32>();
+    // match n {
+    //     Ok(v) => {
+    //         if v <= 150 {
+    //             Ok(v)
+    //         } else {
+    //             Err(AgeError::TooBig(v))
+    //         }
+    //     }
+    //     Err(_) => Err(AgeError::NotANumber),
+    // }
+    // .map_err - changes the error type
+    // if the result is ok(v) -> it stays ok(v)
+    // if the result is Err(e) -> it becomes AgeError::NotANumber
+    // |_| is a closure (in python lambda, go function literal)
+    let n: u32 = s.parse().map_err(|_| AgeError::NotANumber)?;
+    if n > 150 {
+        return Err(AgeError::TooBig(n));
+    }
+    Ok(n)
+}
+
+fn sum_two(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let v = parse_number(a)? + parse_number(b)?;
+    Ok(v)
 }
 
 fn parse_number(s: &str) -> Result<i32, ParseIntError> {

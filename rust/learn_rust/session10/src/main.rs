@@ -59,6 +59,7 @@ fn main() {
     // let i = x.pop();
     // println!("{:?}", i);
 
+    // ex-2
     //     1.  Make an empty HashMap<&str, u32>.
     //     2.  Go over text.split_whitespace(). Use entry and or_insert(0) to add 1 for each word.
     //     3.  Print each word and its count.
@@ -73,6 +74,36 @@ fn main() {
     // Vector of tuples
     let mut list: Vec<(&str, u32)> = counts.into_iter().collect();
     // sorts by largest first
+    // if the counts are same then sort alphabetically
     list.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
     println!("{:?}", list);
+
+    // ex-3
+    // 1.  Make let data = vec![1, 2, 3, 4, 5, 6];.
+    // 2.  With iter, filter, map, and collect: make a Vec<i32> of the doubled even numbers. Print it.
+    // 3.  With iter and sum: print the total of data.
+    // 4.  Make let mut nums = vec![1, 2, 3];. Multiply each item by 10 with iter_mut. Print nums.
+    // 5.  Go over nums with into_iter. Then try to print nums again. Read the compiler error.
+    let data = vec![1, 2, 3, 4, 5, 6];
+    // why **n?
+    // iter() already gives &i32
+    // so filter gives &&i32
+    // each * removes one &. So **n is the number
+    let doubled: Vec<i32> = data
+        .iter()
+        .filter(|n| **n % 2 == 0)
+        .map(|n| n * 2)
+        .collect();
+    println!("{:?}", doubled);
+
+    let mut nums = vec![1, 2, 3];
+    for n in nums.iter_mut() {
+        *n *= 10;
+    }
+    println!("{:?}", nums);
+
+    for n in nums.into_iter() {
+        println!("{n}");
+    }
+    // println!("{:?}", nums); // borrow of moved value nums
 }
